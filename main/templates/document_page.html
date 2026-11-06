@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | سمینار تخصصی اهدای عضو{% endblock %}
+
+{% block body %}
+<main class="document-page">
+    <div class="document-container">
+        <header class="document-header">
+            <a class="document-back-link" href="{% url 'index' %}">بازگشت به صفحه اصلی</a>
+            <h1>{{ page_title }}</h1>
+            <p>{{ page_intro }}</p>
+        </header>
+
+        {% if document_note %}
+        <aside class="document-notice">{{ document_note }}</aside>
+        {% endif %}
+
+        {% for section in sections %}
+        <section class="document-section">
+            <h2>{{ section.title }}</h2>
+            <ul>
+                {% for item in section.items %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endfor %}
+
+        <section class="pdf-section">
+            <div class="pdf-heading">
+                <h2>{{ document_title }}</h2>
+                <a class="pdf-download" href="{% static document_url %}" download="{{ download_name }}">دانلود فایل PDF</a>
+            </div>
+            <iframe class="pdf-viewer" src="{% static document_url %}#view=FitH" title="{{ document_title }}" loading="lazy"></iframe>
+            <p class="pdf-fallback">اگر PDF در مرورگر نمایش داده نشد، <a href="{% static document_url %}" target="_blank" rel="noopener">فایل را در پنجره جدید باز کنید</a>.</p>
+        </section>
+    </div>
+</main>
+{% endblock %}

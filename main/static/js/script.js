@@ -8,14 +8,24 @@ const successMsg = document.getElementById('successMessage');
 const btnText = document.querySelector('.btn-text');
 const btnLoader = document.querySelector('.btn-loader');
 
-function openModal() {
+function openModal(event) {
+    if (!modal) {
+        return;
+    }
+    event?.preventDefault();
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 }
 
-openBtn.addEventListener('click', openModal);
+if (openBtn) {
+    openBtn.addEventListener('click', openModal);
+}
 if (openBtnBottom) {
     openBtnBottom.addEventListener('click', openModal);
+}
+
+if (modal && window.location.hash === '#register') {
+    openModal();
 }
 
 closeBtn.addEventListener('click', () => {
