@@ -8,5 +8,5 @@ urlpatterns = [
     path("authors-guide/", views.authors_guide, name="authors_guide"),
     path("scientific-topics/", views.scientific_topics, name="scientific_topics"),
     path("reserve", views.reserve, name="reserve"),
-    path('media/<path:path>',views.media, name='media')
+    path('media/<path:filename>',views.media, name='media')
 ]
