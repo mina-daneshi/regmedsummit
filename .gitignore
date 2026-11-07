@@ -2,3 +2,6 @@
 __pycache__
 db.sqlite3
 .venv
+secret_key.txt
+media
+staticfiles

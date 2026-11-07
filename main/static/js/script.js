@@ -52,20 +52,16 @@ form.addEventListener('submit', async (e) => {
     btnText.style.display = 'none';
     btnLoader.style.display = 'inline-flex';
     
-    const formData = {
-        full_name: document.getElementById('full_name').value,
-        field: document.getElementById('field').value,
-        phone_number: document.getElementById('phone_number').value,
-        degree: document.getElementById('degree').value
-    };
-    console.log(formData);
+    const formData = new FormData();
+    formData.append('full_name', document.getElementById('full_name').value);
+    formData.append('phone_number', document.getElementById('field').value);
+    formData.append('field', document.getElementById('phone_number').value);
+    formData.append('degree', document.getElementById('degree').value);
+    formData.append('document', document.getElementById('document').files[0]);
     try {
         const response = await fetch('/reserve', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData)
+            body: formData
         });
 
         if (response.ok) {
@@ -79,7 +75,8 @@ form.addEventListener('submit', async (e) => {
                 form.reset();
             }, 3000);
         } else {
-            alert('خطا در ثبت اطلاعات. لطفاً دوباره تلاش کنید.');
+            data = await response.json()
+            alert(data.message);
         }
     } catch (error) {
         console.error('Error:', error);

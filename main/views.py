@@ -1,6 +1,8 @@
 import json
+from pathlib import Path
+from django.conf import settings
 from django.shortcuts import render, redirect
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, FileResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from.models import *
@@ -88,16 +90,35 @@ def reserve(request):
     if request.method == 'POST':
         if Reservation.objects.count() < 80:
             try:
-                data = json.loads(request.body)
                 a = Reservation(
-                    full_name = data['full_name'],
-                    phone_number = data['phone_number'],
-                    field = data['field'],
-                    degree = data['degree']
+                    full_name = request.POST['full_name'],
+                    phone_number = request.POST['phone_number'],
+                    field = request.POST['field'],
+                    degree = request.POST['degree'],
+                    document = request.FILES['document']
                 )
                 a.save()
                 return JsonResponse({"message": "ثبت نام با موفقیت انجام شد."}, status=201)
-            except:
-                return JsonResponse({"message": "ثبت نام ناموفق بود."}, status=400)
+            except Exception as e:
+                return JsonResponse({"message": e}, status=400)
         return JsonResponse({"message": "ظرفیت تکمیل شده و ثبت نام جدید امکان پذیر نیست."}, status=400)
     return JsonResponse({"message": "POST request required."}, status=400)
+
+def media(request, filename):
+    if not (request.user.is_authenticated and request.user.is_superuser):
+        return HttpResponse('Forbidden', status=403)
+
+    media_root = Path(settings.MEDIA_ROOT).resolve()
+    file_path = (media_root / filename).resolve()
+
+    if media_root != file_path and media_root not in file_path.parents:
+        return HttpResponse('Forbidden', status=403)
+
+    if not file_path.is_file():
+        return HttpResponse('Not Found', status=404)
+
+    return FileResponse(
+        open(file_path, 'rb'),
+        as_attachment=False,
+        filename=file_path.name,
+        )
