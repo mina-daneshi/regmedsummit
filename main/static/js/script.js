@@ -86,4 +86,65 @@ form.addEventListener('submit', async (e) => {
         btnLoader.style.display = 'none';
     }
 });
+
+    const audienceForm = document.getElementById('audienceForm');
+    const audienceSuccess = document.getElementById('audienceSuccess');
+    const audienceFull = document.getElementById('audienceFull');
+    const audienceError = document.getElementById('audienceError');
+    const audienceRemaining = document.getElementById('audienceRemaining');
+    const audienceCap = document.getElementById('audienceCapacity');
+
+    if (audienceForm) {
+        const audienceBtnText = audienceForm.querySelector('.audience-btn-text');
+        const audienceBtnLoader = audienceForm.querySelector('.audience-btn-loader');
+
+        audienceForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!audienceForm.checkValidity()) {
+                audienceForm.reportValidity();
+                return;
+            }
+
+            audienceError.hidden = true;
+            audienceBtnText.style.display = 'none';
+            audienceBtnLoader.style.display = 'inline-flex';
+
+            const formData = new FormData(audienceForm);
+
+            try {
+                const response = await fetch('/audience-register', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    audienceRemaining.textContent = data.remaining;
+                    audienceCap.dataset.remaining = data.remaining;
+                    audienceForm.reset();
+                    audienceSuccess.hidden = false;
+
+                    if (data.remaining <= 0) {
+                        audienceForm.hidden = true;
+                        audienceFull.hidden = false;
+                    }
+
+                    setTimeout(() => {
+                        audienceSuccess.hidden = true;
+                    }, 5000);
+                } else {
+                    audienceError.textContent = data.message || 'خطا در ثبت اطلاعات. لطفاً دوباره تلاش کنید.';
+                    audienceError.hidden = false;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                audienceError.textContent = 'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.';
+                audienceError.hidden = false;
+            } finally {
+                audienceBtnText.style.display = 'inline';
+                audienceBtnLoader.style.display = 'none';
+            }
+        });
+    }
 })

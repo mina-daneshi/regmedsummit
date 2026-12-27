@@ -265,6 +265,79 @@
 
     </div>
 </section>
+<section class="audience-section" id="audience-register">
+    <div class="audience-container">
+        <div class="section-header">
+            <h2 class="section-title">ثبت نام دانشجویان و مستمعان آزاد</h2>
+            <p class="section-desc">ظرفیت محدود ۳۰ نفر؛ لطفاً اطلاعات خود و تصویر کارت دانشجویی را وارد کنید.</p>
+            <div class="audience-capacity" id="audienceCapacity" data-remaining="{{ audience_remaining }}">
+                ظرفیت باقی‌مانده: <strong id="audienceRemaining">{{ audience_remaining }}</strong> از {{ audience_capacity }} نفر
+            </div>
+        </div>
+        <div class="audience-card">
+            {% if audience_open %}
+            <form id="audienceForm" class="audience-form" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="audience-fields">
+                    <div class="form-group">
+                        <label for="audience_full_name">نام و نام خانوادگی <span class="required">*</span></label>
+                        <input type="text" id="audience_full_name" name="full_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="audience_field">رشته <span class="required">*</span></label>
+                        <input type="text" id="audience_field" name="field" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="audience_university_degree">دانشگاه و مقطع <span class="required">*</span></label>
+                        <input type="text" id="audience_university_degree" name="university_degree" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="audience_student_number">شماره دانشجویی <span class="required">*</span></label>
+                        <input type="text" id="audience_student_number" name="student_number" inputmode="numeric" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="audience_national_id">شماره ملی (کد ملی) <span class="required">*</span></label>
+                        <input type="text" id="audience_national_id" name="national_id" inputmode="numeric" pattern="[0-9۰-۹٠-٩]{10}" maxlength="10" placeholder="۱۰ رقم" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="audience_entry_year">سال ورودی <span class="required">*</span></label>
+                        <input type="text" id="audience_entry_year" name="entry_year" inputmode="numeric" pattern="[0-9۰-۹٠-٩]{4}" maxlength="4" placeholder="مثلاً ۱۴۰۰" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="audience_telegram_id">آیدی تلگرام <span class="optional">(اختیاری)</span></label>
+                        <input type="text" id="audience_telegram_id" name="telegram_id" placeholder="@username">
+                    </div>
+                    <div class="form-group audience-file-group">
+                        <label for="audience_student_card">تصویر کارت دانشجویی <span class="required">*</span></label>
+                        <input type="file" id="audience_student_card" name="student_card" accept="image/jpeg,image/png,image/webp" required>
+                        <span class="file-hint">فرمت JPG، PNG یا WEBP؛ حداکثر ۵ مگابایت</span>
+                    </div>
+                </div>
+                <p class="audience-error" id="audienceError" hidden></p>
+                <button type="submit" class="form-submit-btn audience-submit-btn">
+                    <span class="audience-btn-text">ثبت نام</span>
+                    <span class="audience-btn-loader" style="display: none;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="spinner">
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+                        </svg>
+                    </span>
+                </button>
+            </form>
+            {% endif %}
+            <div id="audienceFull" class="audience-full" {% if audience_open %}hidden{% endif %}>
+                ظرفیت ثبت نام دانشجویان و مستمعان آزاد تکمیل شده است.
+            </div>
+            <div id="audienceSuccess" class="audience-success" hidden>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <h3>ثبت نام با موفقیت انجام شد!</h3>
+                <p>اطلاعات شما با موفقیت ثبت شد.</p>
+            </div>
+        </div>
+    </div>
+</section>
 <div id="registerModal" class="modal">
     <div class="modal-content">
         <button class="modal-close" id="closeModal">

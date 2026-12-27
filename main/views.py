@@ -1,17 +1,29 @@
 import json
+import re
 from pathlib import Path
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
 from django.http import JsonResponse, HttpResponse, FileResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from.models import *
+
+
+def normalize_digits(value):
+    return value.translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'))
+
+
 # Create your views here.
 
 def index(request):
     if request.method == 'GET':
+        audience_count = AudienceRegistration.objects.count()
         return render(request, "index.html", {
-                          'reservation_open' : Reservation.objects.count() < 80
+                          'reservation_open' : Reservation.objects.count() < 80,
+                          'audience_remaining': max(0, AUDIENCE_CAPACITY - audience_count),
+                          'audience_open': audience_count < AUDIENCE_CAPACITY,
+                          'audience_capacity': AUDIENCE_CAPACITY,
                       })
 
 def soon(request):
@@ -103,6 +115,60 @@ def reserve(request):
                 return JsonResponse({"message": e}, status=400)
         return JsonResponse({"message": "ظرفیت تکمیل شده و ثبت نام جدید امکان پذیر نیست."}, status=400)
     return JsonResponse({"message": "POST request required."}, status=400)
+
+def audience_register(request):
+    if request.method != 'POST':
+        return JsonResponse({"message": "POST request required."}, status=400)
+
+    if AudienceRegistration.objects.count() >= AUDIENCE_CAPACITY:
+        return JsonResponse({"message": "ظرفیت ثبت نام دانشجویان و مستمعان آزاد تکمیل شده است."}, status=400)
+
+    full_name = request.POST.get('full_name', '').strip()
+    field = request.POST.get('field', '').strip()
+    university_degree = request.POST.get('university_degree', '').strip()
+    student_number = normalize_digits(request.POST.get('student_number', '').strip())
+    national_id = normalize_digits(request.POST.get('national_id', '').strip())
+    telegram_id = request.POST.get('telegram_id', '').strip()
+    entry_year = normalize_digits(request.POST.get('entry_year', '').strip())
+    student_card = request.FILES.get('student_card')
+
+    if not all([full_name, field, university_degree, student_number, national_id, entry_year, student_card]):
+        return JsonResponse({"message": "لطفاً تمام فیلدهای الزامی را تکمیل کنید."}, status=400)
+
+    if not re.fullmatch(r'\d{10}', national_id):
+        return JsonResponse({"message": "شماره ملی باید ۱۰ رقم باشد."}, status=400)
+
+    if not re.fullmatch(r'\d{4}', entry_year):
+        return JsonResponse({"message": "سال ورودی باید یک عدد ۴ رقمی باشد."}, status=400)
+
+    if student_card.size > 5 * 1024 * 1024:
+        return JsonResponse({"message": "حجم تصویر کارت دانشجویی نباید بیشتر از ۵ مگابایت باشد."}, status=400)
+
+    registration = AudienceRegistration(
+        full_name=full_name,
+        field=field,
+        university_degree=university_degree,
+        student_number=student_number,
+        national_id=national_id,
+        student_card=student_card,
+        telegram_id=telegram_id,
+        entry_year=entry_year,
+    )
+
+    try:
+        registration.full_clean()
+        registration.save()
+    except ValidationError:
+        return JsonResponse({"message": "فرمت تصویر کارت دانشجویی باید JPG، PNG یا WEBP باشد."}, status=400)
+    except Exception:
+        return JsonResponse({"message": "ثبت نام ناموفق بود. لطفاً دوباره تلاش کنید."}, status=400)
+
+    remaining = max(0, AUDIENCE_CAPACITY - AudienceRegistration.objects.count())
+    return JsonResponse({
+        "message": "ثبت نام با موفقیت انجام شد.",
+        "remaining": remaining,
+    }, status=201)
+
 
 def media(request, filename):
     if not (request.user.is_authenticated and request.user.is_superuser):
