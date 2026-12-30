@@ -25,7 +25,17 @@ SECRET_KEY = 'django-insecure-rbfqv$d1id@r_40r45yp9@uvl80s%xo6u=*@hy%9ds2kl9z3sg
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'regmedsummit.ir',
+    'www.regmedsummit.ir',
+    'localhost',
+    '127.0.0.1',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://regmedsummit.ir',
+    'https://www.regmedsummit.ir',
+]
 
 
 # Application definition
