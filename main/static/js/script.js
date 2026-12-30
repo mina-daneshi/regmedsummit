@@ -97,6 +97,16 @@ form.addEventListener('submit', async (e) => {
     if (audienceForm) {
         const audienceBtnText = audienceForm.querySelector('.audience-btn-text');
         const audienceBtnLoader = audienceForm.querySelector('.audience-btn-loader');
+        const audienceFileInput = document.getElementById('audience_student_card');
+        const audienceFileName = document.getElementById('audienceFileName');
+
+        if (audienceFileInput && audienceFileName) {
+            audienceFileInput.addEventListener('change', () => {
+                audienceFileName.textContent = audienceFileInput.files.length
+                    ? audienceFileInput.files[0].name
+                    : 'فایلی انتخاب نشده است';
+            });
+        }
 
         audienceForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -123,6 +133,9 @@ form.addEventListener('submit', async (e) => {
                     audienceRemaining.textContent = data.remaining;
                     audienceCap.dataset.remaining = data.remaining;
                     audienceForm.reset();
+                    if (audienceFileName) {
+                        audienceFileName.textContent = 'فایلی انتخاب نشده است';
+                    }
                     audienceSuccess.hidden = false;
 
                     if (data.remaining <= 0) {
